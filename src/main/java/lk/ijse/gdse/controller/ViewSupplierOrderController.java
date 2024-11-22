@@ -26,6 +26,15 @@ public class ViewSupplierOrderController implements Initializable {
     SupplierOrderModel supplierOrderModel = new SupplierOrderModel();
 
     @FXML
+    private Button butAddToStock;
+
+    @FXML
+    private Button butDelete;
+
+    @FXML
+    private Button butUpdate;
+
+    @FXML
     private ComboBox<String> cmbEmployee;
 
     @FXML
@@ -229,7 +238,7 @@ public class ViewSupplierOrderController implements Initializable {
         String qtyPattern = "^[1-9][0-9]*$";
         String brandPattern = "^[a-zA-Z ]{2,30}$";
         String modelPattern = "^[a-zA-Z0-9-_]{2,20}$";
-        String sizePattern = "^\\d{3}\\/\\d{2,3}R\\d{2}(\\s?[0-9]{2,3}[A-Z]{1,2})?$";
+        String sizePattern = "^\\d{3}(\\/(\\d{1,3}|R\\d{2}))?(R\\d{2})?(\\s?[0-9]{2,3}[A-Z]{1,2})?$";
         String yearPattern = "^\\d{4}$";
         String amountPattern = "^[1-9][0-9]*(\\.[0-9]{1,2})?$";
         String datePattern = "^\\d{4}-\\d{2}-\\d{2}$";
@@ -325,6 +334,10 @@ public class ViewSupplierOrderController implements Initializable {
             txtTotalAmount.setText(String.valueOf(supplierOrderTm.getTotal()));
             txtQty.setText(String.valueOf(supplierOrderTm.getQty()));
         }
+
+        butDelete.setDisable(false);
+        butUpdate.setDisable(false);
+        butAddToStock.setDisable(false);
     }
 
     private void getAllSupplierOrders() throws SQLException {
@@ -374,6 +387,32 @@ public class ViewSupplierOrderController implements Initializable {
         txtQty.setText("");
     }
 
+    private void configureDatePicker() {
+        dateOderDate.setDayCellFactory(picker -> new javafx.scene.control.DateCell() {
+            @Override
+            public void updateItem(java.time.LocalDate date, boolean empty) {
+                super.updateItem(date, empty);
+
+                if (date.isBefore(java.time.LocalDate.now())) {
+                    setDisable(true);
+                    setStyle("-fx-background-color: #ffc0cb;");
+                }
+            }
+        });
+
+        dateReuestDate.setDayCellFactory(picker -> new javafx.scene.control.DateCell() {
+            @Override
+            public void updateItem(java.time.LocalDate date, boolean empty) {
+                super.updateItem(date, empty);
+
+                if (date.isBefore(java.time.LocalDate.now())) {
+                    setDisable(true);
+                    setStyle("-fx-background-color: #ffc0cb;");
+                }
+            }
+        });
+    }
+
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         colOrderId.setCellValueFactory(new PropertyValueFactory<>("orderId"));
@@ -390,8 +429,13 @@ public class ViewSupplierOrderController implements Initializable {
         colOrderSize.setCellValueFactory(new PropertyValueFactory<>("orderSize"));
         colOrderTotal.setCellValueFactory(new PropertyValueFactory<>("total"));
 
+        butDelete.setDisable(true);
+        butUpdate.setDisable(true);
+        butAddToStock.setDisable(true);
+
         try {
             reset();
+            configureDatePicker();
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }

@@ -38,6 +38,12 @@ public class SignUpFormController implements Initializable {
     private TextField txtUsername;
 
     @FXML
+    private PasswordField txtAdminPassword;
+
+    @FXML
+    private TextField txtAdminUserName;
+
+    @FXML
     private ComboBox<String> cmbRole;
 
     @FXML
@@ -68,24 +74,32 @@ public class SignUpFormController implements Initializable {
             return;
         }
 
-        boolean result = userModel.seveUser(new UserDto(usId, role, password, username));
+        String adminUsername = "MainAdmin";
+        String adminPassword = "password@1234";
 
-        if (result) {
+        if (txtAdminUserName.getText().equals(adminUsername) && txtAdminPassword.getText().equals(adminPassword)) {
+            boolean result = userModel.seveUser(new UserDto(usId, role, password, username));
+
+            if (!result) {
+                new Alert(Alert.AlertType.ERROR, "Unsuccessful Sign in..!").showAndWait();
+                return;
+            }
+
             Stage currentStage = (Stage) mainAnchorpane.getScene().getWindow();
             currentStage.close();
 
-            Parent load = FXMLLoader.load(getClass().getResource("/view/UserNamaAndPassword.fxml"));
-            Scene scene = new Scene(load);
+            Parent load = FXMLLoader.load(getClass().getResource("/view/DashBoard.fxml"));
             Stage stage = new Stage();
+            Scene scene = new Scene(load);
             stage.setScene(scene);
-            stage.setTitle("User Credentials");
+            stage.setTitle("DashBoard");
             stage.setResizable(false);
             stage.show();
-
-        } else {
-            new Alert(Alert.AlertType.ERROR, "Unsuccessful Sign in..!").show();
+        }else{
+            new Alert(Alert.AlertType.ERROR, "Admin Username or Password is incorrect").showAndWait();
+            txtAdminUserName.clear();
+            txtAdminPassword.clear();
         }
-
     }
 
     @Override
